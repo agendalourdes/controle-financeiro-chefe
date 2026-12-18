@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c9972f">
+<title>Controle Financeiro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--honey:#c9972f;--honey2:#e3b959;--cream:#fbf6ea;--card:#fffdf6;--brown:#211407;--muted:#6f5638;--line:#eadfc6;--green:#5d7d45;--red:#b04a35;--terra:var(--honey)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg opacity='.16'%3E%3Cellipse cx='18' cy='20' rx='7' ry='5' fill='%23d9a441'/%3E%3Cpath d='M15 16v8M19 15v10' stroke='%237a4a21' stroke-width='2'/%3E%3Cellipse cx='15' cy='13' rx='5' ry='3' fill='%23fff'/%3E%3Cellipse cx='22' cy='13' rx='5' ry='3' fill='%23fff'/%3E%3Cellipse cx='54' cy='52' rx='7' ry='5' fill='%23d9a441'/%3E%3Cpath d='M51 48v8M55 47v10' stroke='%237a4a21' stroke-width='2'/%3E%3Cellipse cx='51' cy='45' rx='5' ry='3' fill='%23fff'/%3E%3Cellipse cx='58' cy='45' rx='5' ry='3' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E");color:var(--brown);padding-bottom:96px}
+header{position:relative;background:linear-gradient(180deg,#fffaf0,#f7ead0);color:var(--brown);padding:24px 18px 22px;border-bottom:2px solid var(--honey2);border-radius:0 0 26px 26px;overflow:hidden}
+header:after{content:"";position:absolute;top:0;right:26px;width:10px;height:100%;background:linear-gradient(90deg,#d9b96a,#b98a35,#d9b96a);opacity:.75}
+header h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:25px;letter-spacing:.2px;font-weight:600}
+header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.monthnav{display:flex;align-items:center;gap:10px;margin-top:14px}
+.monthnav button{background:#fff;color:var(--brown);border:1px solid var(--line);width:36px;height:36px;border-radius:12px;font-size:18px}
+.monthnav strong{font-size:17px;text-transform:capitalize;font-family:Georgia,serif}
+main{padding:16px;max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(90,61,34,.06);background-image:repeating-linear-gradient(180deg,transparent,transparent 31px,rgba(201,151,47,.05) 32px)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat small{color:var(--muted);display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.stat b{font-size:19px;color:#140c03}
+.pos{color:var(--green)}.neg{color:var(--red)}
+h2{font-size:16px;margin:4px 0 12px;font-family:Georgia,serif;font-weight:600}
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.item:last-child{border-bottom:0}
+.item .info{flex:1;min-width:0}
+.item .info b{display:block;color:#140c03;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.item .info small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--muted)}
+.inst{flex-direction:column;align-items:stretch;gap:8px;padding:14px 0}
+.inst-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.inst-top .info{flex:1;min-width:0}
+.inst-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.inst-actions .pill{flex:1;min-width:140px;text-align:center;padding:10px 14px}
+.inst-actions .iconbtn{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#211407}
+.item .info small{color:var(--muted)}
+.item .val{font-weight:800;white-space:nowrap;color:#140c03;font-size:15px}
+.pill{border:1px solid #ecd9a8;border-radius:999px;padding:7px 12px;font-weight:600;font-size:13px;background:#fbf0d3;color:#4a3205}
+.pill.done{background:#e7efdd;color:var(--green);border-color:#cfdfbd}
+.iconbtn{background:none;border:0;color:var(--muted);font-size:17px;padding:4px}
+.empty{color:var(--muted);text-align:center;padding:18px 6px;font-size:14px}
+.bar{height:12px;background:#f3e6c8;border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--honey2),var(--honey));border-radius:99px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,253,246,.97);border-top:1px solid var(--line);display:flex;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;padding:6px 0;border-radius:14px}
+nav button span{display:block;font-size:20px}
+nav button.on{color:#140c03;background:#fbf0d3;font-weight:700}
+.fab{position:fixed;right:18px;bottom:92px;width:58px;height:58px;border-radius:50%;border:2px solid #fff3d6;background:linear-gradient(180deg,var(--honey2),var(--honey));color:#fff;font-size:30px;box-shadow:0 6px 18px rgba(160,110,25,.35);z-index:6}
+dialog{border:1px solid var(--line);border-radius:24px;padding:20px;width:min(92vw,440px);background:var(--card);color:var(--brown)}
+dialog::backdrop{background:rgba(60,40,15,.45)}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:14px;font-size:16px;background:#fff;color:var(--brown)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{width:100%;margin-top:18px;padding:14px;border:0;border-radius:16px;background:linear-gradient(180deg,var(--honey2),var(--honey));color:#fff;font-size:16px;font-weight:700}
+.btn.ghost{background:#fbf0d3;color:#4a3205}
+.check{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}
+.check input{width:auto}
+.hidden{display:none}
+.note{display:block;margin-top:6px;font-size:13px;line-height:1.5;color:#4a3205;background:#fbf0d3;border:1px dashed #ecd9a8;border-radius:10px;padding:6px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.notesum{margin-top:8px;font-size:13px;line-height:1.5;color:#4a3205;background:#fbf0d3;border:1px dashed #ecd9a8;border-radius:10px;padding:8px 10px}
+.notesum button{margin-left:6px}
+.formhint{font-size:12.5px;color:#6f5638;margin-top:5px;line-height:1.45}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐝 Controle Financeiro</h1>
+  <p>Seu planner financeiro, docinho e organizado 🍯</p>
+  <div class="monthnav"><button id="prevM">‹</button><strong id="monthLabel"></strong><button id="nextM">›</button></div>
+</header>
+<main id="app"></main>
+<button class="fab" id="fab">+</button>
+<nav id="tabs"></nav>
+
+<dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const fmt=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let state=JSON.parse(localStorage.getItem('cf-state')||'null')||{bills:[],installments:[],movements:[],savings:{goal:0,balance:0,history:[]}};
+let tab='inicio', cursor=new Date(); cursor.setDate(1);
+const mk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const curKey=()=>mk(cursor);
+const addMonths=(key,n)=>{const[y,m]=key.split('-').map(Number);const d=new Date(y,m-1+n,1);return mk(d);};
+const monthDiff=(a,b)=>{const[ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return (by-ay)*12+(bm-am);};
+function migrate(){let changed=false;(state.installments||[]).forEach(i=>{if(!i.startMonth){const now=mk(new Date());i.startMonth=i.paidCount>0?addMonths(now,-(i.paidCount-1)):now;changed=true;}});if(changed)localStorage.setItem('cf-state',JSON.stringify(state));}
+migrate();
+function instDue(i,key){key=key||curKey();if(!i.startMonth)return null;const idx=monthDiff(i.startMonth,key);
+ // Com cronograma na observação ("3 de 3 de 50, 2 de 10 de 35"), quem manda
+ // no valor e no fim é o cronograma, não o campo "total de parcelas".
+ // O mês da primeira parcela continua sendo o limite de baixo (não aparece antes).
+ const sched=noteSchedule(i.note,i.noteAnchorMonth,i.startMonth,i.total);
+ if(sched){
+  if(!sched.dueAt(key))return null;
+  const rem=sched.remaining(i.paidCount);
+  return{...i,value:sched.valueAt(key),parcel:idx+1,paid:idx<i.paidCount,hasSchedule:true,
+   scheduleAnchor:sched.anchor,remainingCount:rem.count,remainingSum:rem.sum,
+   paidDue:rem.paidDue,totalDue:rem.totalDue,nextDrop:sched.drops(key)[0]||null};
+ }
+ if(idx<0||idx>=i.total)return null;return{...i,parcel:idx+1,paid:idx<i.paidCount,hasSchedule:false};}
+function installmentsOfMonth(){return state.installments.map(i=>instDue(i)).filter(Boolean);}
+function save(){localStorage.setItem('cf-state',JSON.stringify(state));syncUp();}
+async function syncUp(){const c=window.CF_CONFIG||{};if(!c.supabaseUrl||!c.supabaseAnonKey)return;
+ try{await fetch(c.supabaseUrl+'/rest/v1/controle_financeiro_state',{method:'POST',headers:{apikey:c.supabaseAnonKey,Authorization:'Bearer '+c.supabaseAnonKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id:1,data:state})});}catch(e){}}
+async function syncDown(){const c=window.CF_CONFIG||{};if(!c.supabaseUrl||!c.supabaseAnonKey)return;
+ try{const r=await fetch(c.supabaseUrl+'/rest/v1/controle_financeiro_state?id=eq.1&select=data',{headers:{apikey:c.supabaseAnonKey,Authorization:'Bearer '+c.supabaseAnonKey}});
+ const j=await r.json();if(j&&j[0]&&j[0].data){state=j[0].data;migrate();localStorage.setItem('cf-state',JSON.stringify(state));render();}}catch(e){}}
+
+function billsOfMonth(){const k=curKey();return state.bills.filter(b=>b.repeat?mk(new Date(b.start+'T12:00'))<=k:b.month===k)
+ .map(b=>({...b,paid:!!(b.paidMonths&&b.paidMonths[k])}));}
+function totals(){const k=curKey();
+ const mov=state.movements.filter(m=>m.date.slice(0,7)===k);
+ const entrou=mov.filter(m=>m.type==='in').reduce((s,m)=>s+m.value,0);
+ const saiuMov=mov.filter(m=>m.type==='out').reduce((s,m)=>s+m.value,0);
+ const bills=billsOfMonth();
+ const pagas=bills.filter(b=>b.paid).reduce((s,b)=>s+b.value,0);
+ const insts=installmentsOfMonth();
+ // Falta pagar = tudo que vence no mês selecionado e ainda não foi pago:
+ // contas do mês não pagas + parcelas que vencem neste mês e não foram pagas.
+ // Ao pagar, sai do Falta pagar e entra no Saiu.
+ const aPagar=bills.filter(b=>!b.paid).reduce((s,b)=>s+b.value,0)
+  +insts.filter(i=>!i.paid).reduce((s,i)=>s+i.value,0);
+ const saiu=saiuMov+pagas+insts.filter(i=>i.paid).reduce((s,i)=>s+i.value,0);
+ return{entrou,saiu,aPagar,sobra:entrou-saiu-aPagar};}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// parse-note-start
+function parseMoneyBR(s){
+ if(s.includes(','))return parseFloat(s.replace(/\./g,'').replace(',','.'));
+ if(/^\d{1,3}(\.\d{3})+$/.test(s))return parseFloat(s.replace(/\./g,''));
+ return parseFloat(s);
+}
+// Lê os itens da observação da parcelada, ex.:
+// "2 de 3 de R$ 103, 2 de 3 de R$ 130" -> counted [{2,3,103},{2,3,130}]
+// "2/3 103" -> counted [{2,3,103}] | "2 de 10 de 35" -> counted [{2,10,35}]
+// "R$ 103 + R$ 130" -> loose [103,130] (sem contagem, sem cronograma)
+// Os números das parcelas (2 de 3) não entram na soma.
+function parseNoteItems(note){
+ const amount='(\\d{1,3}(?:\\.\\d{3})+(?:,\\d{1,2})?|\\d+(?:,\\d{1,2})?|\\d+\\.\\d{1,2})';
+ const re=new RegExp('(?:(?<!\\d)(\\d{1,3})\\s*(?:de|\\/)\\s*(\\d{1,3})\\s*(?:de\\s+|:\\s*|-\\s*|=\\s*)?(?:R\\$\\s*)?'+amount+'(?!\\d)(?!\\s*(?:de|\\/)\\s*\\d)|R\\$\\s*'+amount+'(?!\\d))','gi');
+ const counted=[],loose=[],values=[],entries=[];let m;
+ while((m=re.exec(String(note||'')))!==null){
+  const raw=m[3]||m[4];if(!raw)continue;
+  const v=parseMoneyBR(raw);if(!isFinite(v)||v<=0)continue;
+  const value=Math.round(v*100)/100;values.push(value);
+  if(m[1]&&m[2]){const it={current:parseInt(m[1]),total:parseInt(m[2]),value};counted.push(it);entries.push(it);}
+  else{loose.push(value);entries.push({current:null,total:null,value});}
+ }
+ return{counted,loose,values,entries};
+}
+function parseNoteValues(note){return parseNoteItems(note).values;}
+const validMonthKey=k=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k||'');
+const roundMoney=v=>Math.round(v*100)/100;
+const MONTH_ABBR=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function monthShort(key){const[y,m]=key.split('-').map(Number);return MONTH_ABBR[m-1]+'/'+String(y).slice(2);}
+// Cronograma das parcelinhas da observação. A observação descreve o mês
+// "anchor": um item "X de Y" está ativo no mês-alvo se a parcela daquele mês
+// (X + meses desde o anchor) estiver entre 1 e Y. Valores soltos (sem
+// contagem) entram em todo mês enquanto a parcelada vive. Sem itens com
+// contagem, retorna null e o comportamento antigo segue intacto.
+// Itens antigos sem noteAnchorMonth usam o startMonth como anchor.
+// O fim é a última parcelinha; se houver valor solto, a parcelada vive pelo
+// menos até o fim do campo "total de parcelas" (o solto segue até lá).
+function noteSchedule(note,anchor,startMonth,total){
+ const items=parseNoteItems(note);
+ if(!items.counted.length)return null;
+ const anchorKey=validMonthKey(anchor)?anchor:startMonth;
+ if(!validMonthKey(anchorKey)||!validMonthKey(startMonth))return null;
+ const looseSum=roundMoney(items.loose.reduce((s,v)=>s+v,0));
+ const lastCountedEnd=items.counted.map(it=>addMonths(anchorKey,it.total-it.current)).sort().pop();
+ const totalEnd=addMonths(startMonth,Math.max(1,parseInt(total)||1)-1);
+ const horizon=looseSum>0&&totalEnd>lastCountedEnd?totalEnd:lastCountedEnd;
+ const rawValueAt=key=>{const diff=monthDiff(anchorKey,key);
+  return roundMoney(looseSum+items.counted
+   .filter(it=>{const p=it.current+diff;return p>=1&&p<=it.total;})
+   .reduce((s,it)=>s+it.value,0));};
+ // valueAt calcula o cronograma em qualquer mês (inclusive antes do
+ // startMonth, ex.: mês anterior ao anchor); dueAt é quem decide se a
+ // parcelada aparece/vence naquele mês.
+ const valueAt=key=>key>horizon?0:rawValueAt(key);
+ const dueAt=key=>key>=startMonth&&key<=horizon&&valueAt(key)>0;
+ const drops=fromKey=>{
+  const cand=[...new Set(items.counted.map(it=>addMonths(anchorKey,it.total-it.current+1))
+   .concat(addMonths(horizon,1)))].sort();
+  return cand.filter(k=>k>fromKey&&valueAt(k)<rawValueAt(addMonths(k,-1)))
+   .map(k=>({month:k,value:valueAt(k)}));
+ };
+ const remaining=paidCount=>{
+  let count=0,sum=0,paidDue=0,totalDue=0;
+  const span=monthDiff(startMonth,horizon);
+  for(let idx=0;idx<=span&&idx<1200;idx++){
+   const v=valueAt(addMonths(startMonth,idx));if(v<=0)continue;
+   totalDue++;if(idx<(paidCount||0))paidDue++;else{count++;sum+=v;}
+  }
+  return{count,sum:roundMoney(sum),paidDue,totalDue};
+ };
+ return{items,anchor:anchorKey,looseSum,horizon,valueAt,dueAt,drops,remaining};
+}
+// Mês que a observação descreve: ao criar, ou ao editar mudando o texto da
+// observação, é o mês atual real (ou o startMonth, se ele for futuro).
+// Editando sem mexer na observação, o anchor existente é preservado
+// (item antigo sem anchor: o anchor implícito é o startMonth antigo).
+function anchorMonthFor(note,startMonth,existing){
+ if(!parseNoteItems(note).counted.length)return null;
+ if(existing&&(existing.note||'').trim()===String(note||'').trim())
+  return validMonthKey(existing.noteAnchorMonth)?existing.noteAnchorMonth:(existing.startMonth||startMonth);
+ const today=mk(new Date());
+ return validMonthKey(startMonth)&&startMonth>today?startMonth:today;
+}
+// parse-note-end
+// Ao digitar a observação, soma os valores e preenche o valor da parcela.
+// Com itens "X de Y", mostra também o cronograma: os números são os do mês
+// anchor e o valor cai sozinho quando cada parcelinha acaba.
+// Se ela editar o valor na mão, para de sobrescrever e oferece um botão pra usar a soma.
+// "existing" é o item sendo editado (null ao criar): serve pra preservar o
+// anchor quando a observação não muda.
+function setupNoteSum(existing){
+ const note=$('#form [name=note]'),val=$('#form [name=value]');
+ if(!note||!val)return;
+ const startEl=$('#form [name=startMonth]'),totalEl=$('#form [name=total]');
+ const hint=document.createElement('div');hint.className='notesum hidden';note.after(hint);
+ if(!val.dataset.manualBound){val.dataset.manualBound='1';
+  val.addEventListener('input',()=>{val.dataset.manualValue=val.value?'1':'';if(val._noteUpdate)val._noteUpdate(false);});}
+ const update=autoFill=>{
+  const items=parseNoteItems(note.value);
+  if(!items.values.length){hint.classList.add('hidden');hint.innerHTML='';return;}
+  const startMonth=startEl&&startEl.value?startEl.value:curKey();
+  const anchor=anchorMonthFor(note.value,startMonth,existing);
+  const sched=anchor?noteSchedule(note.value,anchor,startMonth,totalEl?totalEl.value:1):null;
+  const sum=sched?sched.valueAt(anchor):roundMoney(items.values.reduce((s,v)=>s+v,0));
+  const current=parseFloat(val.value)||0;
+  const matches=val.value!==''&&Math.abs(current-sum)<0.005;
+  const manual=val.dataset.manualValue==='1'&&!matches;
+  if(autoFill&&!manual){val.value=sum.toFixed(2);val.dataset.manualValue='';}
+  hint.classList.remove('hidden');
+  const detailValues=sched
+   ?items.entries.filter(it=>it.current===null||(it.current>=1&&it.current<=it.total)).map(it=>it.value)
+   :items.values;
+  const detail=detailValues.length>1?' ('+detailValues.map(fmt).join(' + ')+')':'';
+  let scheduleText='';
+  if(sched){
+   const today=mk(new Date());
+   const dropText=sched.drops(anchor>today?anchor:today)
+    .map(d=>d.value>0?monthShort(d.month)+' cai pra '+fmt(d.value)
+                     :monthShort(d.month)+' acaba (cai pra R$ 0)').join(' • ');
+   const tail=(dropText?' • '+dropText:'')+'. Cai sozinho, sem editar a observação todo mês. Não precisa mexer no total de parcelas.';
+   if(anchor===today)
+    scheduleText='<br>📉 Os números são os <b>deste mês</b> ('+monthShort(anchor)+'): neste mês fica <b>'+fmt(sum)+'</b>'+tail;
+   else if(anchor>today)
+    scheduleText='<br>📉 Os números são os de <b>'+monthShort(anchor)+'</b>, quando começa: naquele mês fica <b>'+fmt(sum)+'</b>'+tail;
+   else
+    scheduleText='<br>📉 Os números são os de <b>'+monthShort(anchor)+'</b> ('+fmt(sum)+'). Neste mês ('+monthShort(today)+') fica <b>'+fmt(sched.dueAt(today)?sched.valueAt(today):0)+'</b>'+tail;
+  }
+  if(matches||(autoFill&&!manual)){
+   hint.innerHTML='🧮 Soma da observação: <b>'+fmt(sum)+'</b>'+detail+' — preenchido no valor da parcela ✓'+scheduleText;
+  }else{
+   hint.innerHTML='🧮 Soma da observação: <b>'+fmt(sum)+'</b>'+detail+' <button type="button" class="pill">Usar soma no valor</button>'+scheduleText;
+   hint.querySelector('button').onclick=()=>{val.value=sum.toFixed(2);val.dataset.manualValue='';update(false);};
+  }
+ };
+ val._noteUpdate=update;
+ note.addEventListener('input',()=>update(true));
+ if(startEl)startEl.addEventListener('change',()=>update(false));
+ if(totalEl)totalEl.addEventListener('input',()=>update(false));
+ update(false);
+}
+// Linha simples pra parcelada com cronograma (sem "parcela N de 10" enganoso).
+function scheduleLine(i){
+ const parts=[i.remainingCount
+  ?'faltam '+i.remainingCount+(i.remainingCount===1?' mês':' meses')
+  :'tudo pago 🎉'];
+ if(i.nextDrop)parts.push(i.nextDrop.value>0
+  ?'cai pra '+fmt(i.nextDrop.value)+' em '+monthShort(i.nextDrop.month)
+  :'cai pra R$ 0 em '+monthShort(i.nextDrop.month)+' • acaba');
+ return parts.join(' • ');
+}
+
+function render(){
+ $('#monthLabel').textContent=cursor.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ const tabs=[['inicio','🏠','Início'],['contas','🧾','Contas'],['parceladas','💳','Parceladas'],['diaadia','🛒','Dia a dia'],['caixinha','🐷','Caixinha']];
+ $('#tabs').innerHTML=tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();});
+ const t=totals(),app=$('#app');
+ if(tab==='inicio'){
+  const k=curKey();
+  const bs=billsOfMonth().sort((a,b)=>a.dueDay-b.dueDay);
+  const insts=installmentsOfMonth();
+  const mov=state.movements.filter(m=>m.date.slice(0,7)===k).sort((a,b)=>b.date.localeCompare(a.date));
+  const pend=t.aPagar; // contas + parcelas vencendo no mês, ainda não pagas
+  const sect=(title,tabName,body)=>`<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin-bottom:0">${title}</h2><button class="pill" onclick="goTab('${tabName}')">abrir</button></div>${body}</div>`;
+  app.innerHTML=`<div class="grid">
+   <div class="stat"><small>Entrou</small><b class="pos">${fmt(t.entrou)}</b></div>
+   <div class="stat"><small>Saiu</small><b class="neg">${fmt(t.saiu)}</b></div>
+   <div class="stat"><small>Falta pagar</small><b>${fmt(t.aPagar)}</b></div>
+   <div class="stat"><small>Sobra prevista</small><b class="${t.sobra>=0?'pos':'neg'}">${fmt(t.sobra)}</b></div></div>
+   <p style="color:var(--muted);font-size:14px;margin:14px 2px 10px">Tudo deste mês num lugar só 👇${pend?` Ainda falta pagar neste mês <b style="color:var(--brown)">${fmt(pend)}</b>.`:' Nada pendente neste mês 🎉'}</p>
+   ${sect('🧾 Contas do mês','contas',bs.length?bs.map(b=>`
+    <div class="item"><div class="info"><b>${esc(b.name)}</b><small>vence dia ${b.dueDay}${b.repeat?' • todo mês':''}</small></div>
+    <span class="val">${fmt(b.value)}</span>
+    <button class="pill ${b.paid?'done':''}" onclick="toggleBill('${b.id}')">${b.paid?'✓ Paga':'Paguei'}</button></div>`).join('')
+    :'<div class="empty">Nenhuma conta neste mês.</div>')}
+   ${sect('💳 Parcelas deste mês','parceladas',insts.length?insts.map(i=>`
+    <div class="item"><div class="info"><b>${esc(i.name)}</b><small>${i.hasSchedule?scheduleLine(i):`parcela ${i.parcel} de ${i.total} • faltam ${Math.max(0,i.total-i.paidCount)}`}</small>${i.note?`<span class="note">📝 ${esc(i.note)}</span>`:''}</div>
+    <span class="val">${fmt(i.value)}</span>
+    ${i.paid?'<span class="pill done">✓ Paga</span>':`<button class="pill" onclick="payInst('${i.id}')">Paguei</button>`}</div>`).join('')
+    :'<div class="empty">Nenhuma parcela vence neste mês.</div>')}
+   ${sect('🛒 Dia a dia','diaadia',mov.length?mov.map(m=>`
+    <div class="item"><div class="info"><b>${esc(m.name)}</b><small>${m.date.split('-').reverse().join('/')}${m.category?' • '+esc(m.category):''}${m.type==='neutral'?' • não conta na sobra':''}</small></div>
+    <span class="val ${m.type==='in'?'pos':m.type==='neutral'?'':'neg'}">${m.type==='in'?'+':m.type==='neutral'?'⇄':'−'} ${fmt(m.value)}</span></div>`).join('')
+    :'<div class="empty">Nenhum gasto ou recebimento neste mês ainda.</div>')}
+   ${sect('🐷 Caixinha','caixinha',`<div class="item" style="border-bottom:0"><div class="info"><b>${fmt(state.savings.balance)} guardados</b><small>${state.savings.goal?'meta de '+fmt(state.savings.goal):'sem meta definida ainda'}</small>
+    ${state.savings.goal?`<div class="bar"><i style="width:${Math.min(100,state.savings.balance/state.savings.goal*100)}%"></i></div>`:''}</div></div>`)}`;
+ }
+ if(tab==='contas'){
+  const bs=billsOfMonth().sort((a,b)=>a.dueDay-b.dueDay);
+  app.innerHTML=`<div class="card"><h2>Contas do mês</h2>${bs.length?bs.map(b=>`
+   <div class="item"><div class="info"><b>${esc(b.name)}</b><small>vence dia ${b.dueDay}${b.repeat?' • todo mês':''}</small></div>
+   <span class="val">${fmt(b.value)}</span>
+   <button class="pill ${b.paid?'done':''}" onclick="toggleBill('${b.id}')">${b.paid?'✓ Paga':'Paguei'}</button>
+   <button class="iconbtn" onclick="delItem('bills','${b.id}')">🗑</button></div>`).join('')
+   :'<div class="empty">Nenhuma conta neste mês.<br>Toque no + pra lançar a primeira.</div>'}</div>`;
+ }
+ if(tab==='parceladas'){
+  const insts=installmentsOfMonth();
+  app.innerHTML=`<div class="card"><h2>Parcelas deste mês</h2>${insts.length?insts.map(i=>`
+   <div class="item inst"><div class="inst-top"><div class="info"><b>${esc(i.name)}</b>${i.hasSchedule
+    ?`<small>${scheduleLine(i)}</small><small>${i.paidDue} pagas • faltam ${i.remainingCount} ${i.remainingCount===1?'mês':'meses'} (${fmt(i.remainingSum)})</small>`
+    :`<small>Parcela ${i.parcel} de ${i.total}</small><small>${i.paidCount} pagas • faltam ${Math.max(0,i.total-i.paidCount)} (${fmt(Math.max(0,i.total-i.paidCount)*i.value)})</small>`}${i.note?`<span class="note">📝 ${esc(i.note)}</span>`:''}</div>
+   <span class="val">${fmt(i.value)}<small style="font-weight:600;color:var(--muted)">/mês</small></span></div>
+   <div class="bar"><i style="width:${i.hasSchedule?(i.totalDue?i.paidDue/i.totalDue*100:0):(i.total?i.paidCount/i.total*100:0)}%"></i></div>
+   <div class="inst-actions">${i.paid?'<span class="pill done">✓ Paga</span>':`<button class="pill" onclick="payInst('${i.id}')">Paguei a parcela</button>`}
+   <button class="iconbtn" aria-label="Editar" onclick="editInst('${i.id}')">✏️</button>
+   <button class="iconbtn" aria-label="Excluir" onclick="delItem('installments','${i.id}')">🗑</button></div></div>`).join('')
+   :'<div class="empty">Nenhuma parcela vence neste mês.</div>'}</div>`;
+ }
+ if(tab==='diaadia'){
+  const k=curKey(),mov=state.movements.filter(m=>m.date.slice(0,7)===k).sort((a,b)=>b.date.localeCompare(a.date));
+  app.innerHTML=`<div class="card"><h2>Gastos e recebimentos</h2>${mov.length?mov.map(m=>`
+   <div class="item"><div class="info"><b>${esc(m.name)}</b><small>${m.date.split('-').reverse().join('/')}${m.category?' • '+esc(m.category):''}${m.type==='neutral'?' • não conta na sobra':''}</small></div>
+   <span class="val ${m.type==='in'?'pos':m.type==='neutral'?'':'neg'}">${m.type==='in'?'+':m.type==='neutral'?'⇄':'−'} ${fmt(m.value)}</span>
+   <button class="iconbtn" onclick="delItem('movements','${m.id}')">🗑</button></div>`).join('')
+   :'<div class="empty">Nada lançado neste mês ainda.<br>Toque no + pra lançar um gasto ou recebimento.</div>'}</div>`;
+ }
+ if(tab==='caixinha'){
+  const s=state.savings;
+  app.innerHTML=`<div class="card"><h2>🐷 Minha caixinha</h2>
+   <div class="stat" style="border:0;padding:0"><small>Guardado</small><b>${fmt(s.balance)}</b></div>
+   ${s.goal?`<div class="bar"><i style="width:${Math.min(100,s.balance/s.goal*100)}%"></i></div><small style="color:var(--muted)">Meta: ${fmt(s.goal)} (${Math.round(s.balance/s.goal*100)}%)</small>`:'<p style="color:var(--muted)">Sem meta ainda — defina uma pra acompanhar.</p>'}
+   <div class="row"><button class="btn" onclick="savingsForm('in')">Guardar</button><button class="btn ghost" onclick="savingsForm('out')">Tirar</button></div>
+   <button class="btn ghost" onclick="goalForm()">Definir meta</button></div>
+   <div class="card"><h2>Histórico</h2>${s.history.length?s.history.slice().reverse().map(h=>`
+   <div class="item"><div class="info"><b>${h.type==='in'?'Guardou':'Tirou'}${h.note?' • '+esc(h.note):''}</b><small>${h.date.split('-').reverse().join('/')}</small></div>
+   <span class="val ${h.type==='in'?'pos':'neg'}">${h.type==='in'?'+':'−'} ${fmt(h.value)}</span></div>`).join('')
+   :'<div class="empty">Nenhum movimento na caixinha ainda.</div>'}</div>`;
+ }
+}
+window.goTab=name=>{tab=name;render();window.scrollTo(0,0);};
+window.toggleBill=id=>{const b=state.bills.find(x=>x.id===id);b.paidMonths=b.paidMonths||{};
+ const k=curKey();b.paidMonths[k]=!b.paidMonths[k];save();render();};
+window.payInst=id=>{const i=state.installments.find(x=>x.id===id);const d=instDue(i);
+ // Com cronograma, o fim pode passar do campo "total": não trava o paidCount nele.
+ if(d&&!d.paid)i.paidCount=d.hasSchedule?d.parcel:Math.min(i.total,d.parcel);save();render();};
+window.editInst=id=>{const i=state.installments.find(x=>x.id===id);openForm(`<h2>Editar parcelada</h2><label>Nome</label><input name="name" value="${esc(i.name)}" required>${moneyField()}
+ <div class="row"><div><label>Total de parcelas</label><input name="total" type="number" min="1" value="${i.total}"></div>
+ <div><label>Já paguei</label><input name="paidCount" type="number" min="0" value="${i.paidCount}"></div></div>
+ <label>Mês da primeira parcela</label><input name="startMonth" type="month" value="${i.startMonth||curKey()}" required>
+ <label>Observação (opcional)</label><textarea name="note" rows="2" placeholder="Ex.: 3 de 3 de 50, 2 de 10 de 35">${esc(i.note||'')}</textarea>
+ <div class="formhint">Escrevendo assim (3 de 3 de 50…), os números são os deste mês e o valor cai sozinho quando cada parcelinha acaba.</div>
+ <button class="btn">Salvar</button>`,fd=>{
+  const newNote=(fd.get('note')||'').trim(),newStart=fd.get('startMonth')||curKey();
+  const anchor=anchorMonthFor(newNote,newStart,i); // antes de sobrescrever: preserva se a observação não mudou
+  i.name=fd.get('name');i.value=parseFloat(fd.get('value'))||0;i.total=parseInt(fd.get('total'))||1;
+  const pc=Math.max(0,parseInt(fd.get('paidCount'))||0);
+  i.paidCount=parseNoteItems(newNote).counted.length?pc:Math.min(i.total,pc);
+  i.startMonth=newStart;i.note=newNote;
+  if(anchor)i.noteAnchorMonth=anchor;else delete i.noteAnchorMonth;});
+ $('#form').querySelector('[name=value]').value=i.value;setupNoteSum(i);};
+window.delItem=(kind,id)=>{if(!confirm('Excluir este item?'))return;state[kind]=state[kind].filter(x=>x.id!==id);save();render();};
+
+function openForm(html,onSubmit){const f=$('#form');f.innerHTML=html;$('#dlg').showModal();
+ f.onsubmit=e=>{e.preventDefault();onSubmit(new FormData(f));$('#dlg').close();save();render();};}
+const moneyField=(n='value')=>`<label>Valor (R$)</label><input name="${n}" type="number" step="0.01" min="0" inputmode="decimal" required>`;
+window.savingsForm=type=>openForm(`<h2>${type==='in'?'Guardar na caixinha':'Tirar da caixinha'}</h2>${moneyField()}
+ <label>Observação (opcional)</label><input name="note">
+ <button class="btn">Confirmar</button>`,fd=>{const v=parseFloat(fd.get('value'))||0;
+ state.savings.balance+=type==='in'?v:-v;
+ state.savings.history.push({id:uid(),type,value:v,note:fd.get('note')||'',date:new Date().toISOString().slice(0,10)});});
+window.goalForm=()=>openForm(`<h2>Meta da caixinha</h2>${moneyField('goal')}<button class="btn">Salvar meta</button>`,
+ fd=>{state.savings.goal=parseFloat(fd.get('goal'))||0;});
+
+$('#fab').onclick=()=>{
+ const kind=tab==='contas'?'bill':tab==='parceladas'?'inst':tab==='caixinha'?'sav':'mov';
+ openForm(`<h2>Lançar</h2><label>O que é?</label><select name="kind" id="kindSel">
+  <option value="bill" ${kind==='bill'?'selected':''}>Conta a pagar</option>
+  <option value="inst" ${kind==='inst'?'selected':''}>Conta parcelada</option>
+  <option value="out" ${kind==='mov'?'selected':''}>Gasto do dia a dia</option>
+  <option value="in">Recebimento</option>
+  <option value="neutral">Transferência / devolução (não conta na sobra)</option>
+  <option value="sav" ${kind==='sav'?'selected':''}>Guardar na caixinha</option></select>
+  <label>Nome</label><input name="name" required>${moneyField()}
+  <div id="extra"></div><button class="btn">Salvar</button>`,fd=>{
+  const k=fd.get('kind'),name=fd.get('name'),value=parseFloat(fd.get('value'))||0,today=new Date().toISOString().slice(0,10);
+  if(k==='bill')state.bills.push({id:uid(),name,value,dueDay:parseInt(fd.get('dueDay'))||10,repeat:!!fd.get('repeat'),month:curKey(),start:today,paidMonths:{}});
+  if(k==='inst'){const note=(fd.get('note')||'').trim(),startMonth=fd.get('startMonth')||curKey();
+   const item={id:uid(),name,value,total:parseInt(fd.get('total'))||1,paidCount:parseInt(fd.get('paidCount'))||0,startMonth,note};
+   const anchor=anchorMonthFor(note,startMonth,null);if(anchor)item.noteAnchorMonth=anchor;
+   state.installments.push(item);}
+  if(k==='out'||k==='in'||k==='neutral')state.movements.push({id:uid(),name,value,type:k,date:fd.get('date')||today,category:fd.get('category')||''});
+  if(k==='sav'){state.savings.balance+=value;state.savings.history.push({id:uid(),type:'in',value,note:name,date:today});}
+ });
+ const sel=$('#kindSel'),extra=$('#extra');
+ const paint=()=>{const k=sel.value;
+  extra.innerHTML=k==='bill'?`<label>Dia do vencimento</label><input name="dueDay" type="number" min="1" max="31" value="10">
+   <label class="check"><input type="checkbox" name="repeat" checked> Repetir todo mês</label>`
+  :k==='inst'?`<div class="row"><div><label>Total de parcelas</label><input name="total" type="number" min="1" value="10"></div>
+   <div><label>Já paguei</label><input name="paidCount" type="number" min="0" value="0"></div></div>
+   <label>Mês da primeira parcela</label><input name="startMonth" type="month" value="${curKey()}" required>
+   <label>Observação (opcional)</label><textarea name="note" rows="2" placeholder="Ex.: 3 de 3 de 50, 2 de 10 de 35"></textarea>
+   <div class="formhint">Escrevendo assim (3 de 3 de 50…), os números são os deste mês e o valor cai sozinho quando cada parcelinha acaba.</div>`
+  :(k==='out'||k==='in'||k==='neutral')?`<label>Data</label><input name="date" type="date" value="${new Date().toISOString().slice(0,10)}">
+   <label>Categoria (opcional)</label><input name="category" placeholder="mercado, salário...">`:' ';
+  if(k==='inst')setupNoteSum();};
+ sel.onchange=paint;paint();
+};
+$('#prevM').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);render();};
+$('#nextM').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);render();};
+render();syncDown();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
